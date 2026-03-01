@@ -1,0 +1,655 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>YouTube Subtitle Downloader</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #6366f1;
+            --primary-dark: #4f46e5;
+            --secondary: #ec4899;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --error: #ef4444;
+            --bg: #0f172a;
+            --bg-secondary: #1e293b;
+            --text: #f1f5f9;
+            --text-secondary: #cbd5e1;
+            --border: #334155;
+            --radius: 12px;
+            --shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.3);
+        }
+
+        body {
+            background: linear-gradient(135deg, var(--bg) 0%, #1a1f3a 100%);
+            color: var(--text);
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            animation: fadeIn 0.6s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 40px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .logo {
+            display: inline-flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        .icon-play {
+            width: 40px;
+            height: 40px;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            box-shadow: 0 10px 25px -5px rgba(99, 102, 241, 0.3);
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 8px;
+            letter-spacing: -0.5px;
+        }
+
+        .tagline {
+            color: var(--text-secondary);
+            font-size: 1.1rem;
+            font-weight: 300;
+        }
+
+        .card {
+            background: rgba(30, 41, 59, 0.8);
+            border: 1px solid rgba(99, 102, 241, 0.2);
+            border-radius: var(--radius);
+            padding: 40px;
+            backdrop-filter: blur(10px);
+            margin-bottom: 24px;
+            box-shadow: var(--shadow);
+        }
+
+        .form-group {
+            margin-bottom: 24px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 10px;
+            font-weight: 600;
+            color: var(--text);
+            font-size: 0.95rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .input-wrapper {
+            position: relative;
+            display: flex;
+            gap: 12px;
+        }
+
+        input[type="text"],
+        select {
+            flex: 1;
+            padding: 14px 16px;
+            background: rgba(15, 23, 42, 0.5);
+            border: 2px solid var(--border);
+            border-radius: var(--radius);
+            color: var(--text);
+            font-size: 1rem;
+            transition: all 0.3s ease;
+            font-family: inherit;
+        }
+
+        input[type="text"]:focus,
+        select:focus {
+            outline: none;
+            border-color: var(--primary);
+            background: rgba(15, 23, 42, 0.8);
+            box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.1);
+        }
+
+        input[type="text"]::placeholder {
+            color: var(--text-secondary);
+        }
+
+        select {
+            min-width: 150px;
+            cursor: pointer;
+            appearance: none;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%23cbd5e1' d='M6 9L1 4h10z'/%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 12px center;
+            padding-right: 40px;
+        }
+
+        button {
+            padding: 14px 32px;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+            color: white;
+            border: none;
+            border-radius: var(--radius);
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 10px 25px -5px rgba(99, 102, 241, 0.3);
+            white-space: nowrap;
+        }
+
+        button:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 15px 30px -5px rgba(99, 102, 241, 0.4);
+        }
+
+        button:active:not(:disabled) {
+            transform: translateY(0);
+        }
+
+        button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .secondary-btn {
+            background: rgba(99, 102, 241, 0.1);
+            color: var(--primary);
+            border: 2px solid var(--primary);
+        }
+
+        .secondary-btn:hover {
+            background: rgba(99, 102, 241, 0.2);
+        }
+
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 20px;
+        }
+
+        .spinner {
+            width: 40px;
+            height: 40px;
+            border: 4px solid rgba(99, 102, 241, 0.2);
+            border-top-color: var(--primary);
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+            margin: 0 auto 16px;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .results {
+            display: none;
+            animation: slideIn 0.5s ease-out;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .alert {
+            padding: 16px 20px;
+            border-radius: var(--radius);
+            margin-bottom: 20px;
+            border-left: 4px solid;
+            display: none;
+            animation: slideIn 0.3s ease-out;
+        }
+
+        .alert.show {
+            display: block;
+        }
+
+        .alert.success {
+            background: rgba(16, 185, 129, 0.1);
+            border-color: var(--success);
+            color: var(--text);
+        }
+
+        .alert.error {
+            background: rgba(239, 68, 68, 0.1);
+            border-color: var(--error);
+            color: var(--text);
+        }
+
+        .alert.info {
+            background: rgba(99, 102, 241, 0.1);
+            border-color: var(--primary);
+            color: var(--text);
+        }
+
+        .subtitle-preview {
+            background: rgba(15, 23, 42, 0.5);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 20px;
+            max-height: 400px;
+            overflow-y: auto;
+            margin-top: 20px;
+        }
+
+        .subtitle-item {
+            margin-bottom: 16px;
+            padding-bottom: 16px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .subtitle-item:last-child {
+            border-bottom: none;
+        }
+
+        .timestamp {
+            color: var(--primary);
+            font-weight: 600;
+            font-size: 0.85rem;
+            margin-bottom: 6px;
+            font-family: 'Courier New', monospace;
+        }
+
+        .subtitle-text {
+            color: var(--text);
+            line-height: 1.6;
+            font-size: 0.95rem;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 16px;
+            margin-top: 20px;
+        }
+
+        .stat-box {
+            background: rgba(99, 102, 241, 0.1);
+            border: 1px solid rgba(99, 102, 241, 0.2);
+            padding: 16px;
+            border-radius: var(--radius);
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: var(--primary);
+        }
+
+        .stat-label {
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+            margin-top: 4px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 12px;
+            margin-top: 20px;
+            flex-wrap: wrap;
+        }
+
+        .button-group button {
+            flex: 1;
+            min-width: 150px;
+        }
+
+        .copy-success {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: var(--success);
+            color: white;
+            padding: 12px 20px;
+            border-radius: var(--radius);
+            animation: slideInRight 0.3s ease-out;
+            z-index: 1000;
+        }
+
+        @keyframes slideInRight {
+            from {
+                opacity: 0;
+                transform: translateX(100px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        .subtitle-text strong {
+            color: var(--secondary);
+        }
+
+        @media (max-width: 768px) {
+            h1 {
+                font-size: 1.8rem;
+            }
+
+            .card {
+                padding: 24px;
+            }
+
+            .input-wrapper {
+                flex-direction: column;
+            }
+
+            button {
+                padding: 12px 24px;
+            }
+
+            .button-group button {
+                min-width: auto;
+            }
+        }
+
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: rgba(99, 102, 241, 0.1);
+            border-radius: var(--radius);
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--primary);
+            border-radius: var(--radius);
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--primary-dark);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="logo">
+                <div class="icon-play">▶</div>
+                <div>
+                    <h1>SubtitleHub</h1>
+                    <p class="tagline">Extract & Download YouTube Subtitles with Timestamps</p>
+                </div>
+            </div>
+        </header>
+
+        <div class="card">
+            <form id="subtitleForm">
+                <div class="form-group">
+                    <label for="youtubeUrl">YouTube Video URL</label>
+                    <div class="input-wrapper">
+                        <input
+                            type="text"
+                            id="youtubeUrl"
+                            placeholder="https://www.youtube.com/watch?v=ViIOj6crAZw"
+                            required
+                        >
+                        <select id="language">
+                            <option value="en">English</option>
+                            <option value="es">Spanish</option>
+                            <option value="fr">French</option>
+                            <option value="de">German</option>
+                            <option value="it">Italian</option>
+                            <option value="pt">Portuguese</option>
+                            <option value="ru">Russian</option>
+                            <option value="ja">Japanese</option>
+                            <option value="ko">Korean</option>
+                            <option value="zh">Chinese</option>
+                            <option value="ar">Arabic</option>
+                            <option value="hi">Hindi</option>
+                        </select>
+                    </div>
+                </div>
+
+                <button type="submit">Download Subtitles</button>
+            </form>
+
+            <div id="alert" class="alert"></div>
+
+            <div id="loading" class="loading">
+                <div class="spinner"></div>
+                <p>Processing your request...</p>
+            </div>
+
+            <div id="results" class="results">
+                <div class="stats" id="stats"></div>
+
+                <div class="subtitle-preview" id="preview"></div>
+
+                <div class="button-group">
+                    <button id="downloadBtn" class="secondary-btn">⬇ Download File</button>
+                    <button id="copyBtn" class="secondary-btn">📋 Copy All Text</button>
+                    <button id="resetBtn" class="secondary-btn" onclick="resetForm()">↻ New Video</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentFilename = null;
+        let currentSubtitles = null;
+
+        const form = document.getElementById('subtitleForm');
+        const urlInput = document.getElementById('youtubeUrl');
+        const languageSelect = document.getElementById('language');
+        const loading = document.getElementById('loading');
+        const alert = document.getElementById('alert');
+        const results = document.getElementById('results');
+        const preview = document.getElementById('preview');
+        const stats = document.getElementById('stats');
+        const downloadBtn = document.getElementById('downloadBtn');
+        const copyBtn = document.getElementById('copyBtn');
+
+        form.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            await downloadSubtitles();
+        });
+
+        downloadBtn.addEventListener('click', downloadFile);
+        copyBtn.addEventListener('click', copyToClipboard);
+
+        async function downloadSubtitles() {
+            const url = urlInput.value.trim();
+            const language = languageSelect.value;
+
+            if (!url) {
+                showAlert('Please enter a YouTube URL', 'error');
+                return;
+            }
+
+            // Show loading state
+            form.style.display = 'none';
+            loading.style.display = 'block';
+            results.style.display = 'none';
+            hideAlert();
+
+            try {
+                const response = await fetch('/api/download-subtitles', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ url, language })
+                });
+
+                const data = await response.json();
+
+                if (!response.ok) {
+                    throw new Error(data.error || 'Failed to download subtitles');
+                }
+
+                currentFilename = data.filename;
+                currentSubtitles = data.subtitles;
+
+                displayResults(data);
+                showAlert(
+                    `✓ Successfully extracted ${data.subtitle_count} subtitles from "${data.video_title}"`,
+                    'success'
+                );
+
+                results.style.display = 'block';
+                loading.style.display = 'none';
+                form.style.display = 'block';
+            } catch (error) {
+                showAlert(error.message, 'error');
+                loading.style.display = 'none';
+                form.style.display = 'block';
+            }
+        }
+
+        function displayResults(data) {
+            // Display stats
+            stats.innerHTML = `
+                <div class="stat-box">
+                    <div class="stat-value">${data.subtitle_count}</div>
+                    <div class="stat-label">Subtitles</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-value">${data.video_title.length}</div>
+                    <div class="stat-label">Title Length</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-value">${new Date().toLocaleTimeString()}</div>
+                    <div class="stat-label">Processed At</div>
+                </div>
+            `;
+
+            // Display preview
+            preview.innerHTML = `
+                <div style="margin-bottom: 16px;">
+                    <strong style="color: var(--primary); font-size: 0.95rem;">Video: ${data.video_title}</strong>
+                </div>
+            ` + data.subtitles.map(sub => `
+                <div class="subtitle-item">
+                    <div class="timestamp">${sub.timing}</div>
+                    <div class="subtitle-text">${escapeHtml(sub.text)}</div>
+                </div>
+            `).join('') + (data.total_subtitles > 50 ? `
+                <div style="text-align: center; padding: 16px; color: var(--text-secondary); font-size: 0.9rem;">
+                    ... and ${data.total_subtitles - 50} more subtitles
+                </div>
+            ` : '');
+        }
+
+        function downloadFile() {
+            if (!currentFilename) return;
+            const link = document.createElement('a');
+            link.href = `/api/download/${currentFilename}`;
+            link.download = currentFilename;
+            link.click();
+        }
+
+        function copyToClipboard() {
+            if (!currentSubtitles) return;
+
+            const text = currentSubtitles.map(sub =>
+                `[${sub.timing}]\n${sub.text}`
+            ).join('\n\n');
+
+            navigator.clipboard.writeText(text).then(() => {
+                showCopySuccess();
+            }).catch(() => {
+                showAlert('Failed to copy to clipboard', 'error');
+            });
+        }
+
+        function showAlert(message, type = 'info') {
+            alert.textContent = message;
+            alert.className = `alert show ${type}`;
+            alert.style.display = 'block';
+        }
+
+        function hideAlert() {
+            alert.classList.remove('show');
+            alert.style.display = 'none';
+        }
+
+        function showCopySuccess() {
+            const toast = document.createElement('div');
+            toast.className = 'copy-success';
+            toast.textContent = '✓ Copied to clipboard!';
+            document.body.appendChild(toast);
+
+            setTimeout(() => {
+                toast.remove();
+            }, 2000);
+        }
+
+        function escapeHtml(text) {
+            const map = {
+                '&': '&amp;',
+                '<': '&lt;',
+                '>': '&gt;',
+                '"': '&quot;',
+                "'": '&#039;'
+            };
+            return text.replace(/[&<>"']/g, m => map[m]);
+        }
+
+        function resetForm() {
+            form.reset();
+            results.style.display = 'none';
+            form.style.display = 'block';
+            currentFilename = null;
+            currentSubtitles = null;
+            hideAlert();
+        }
+
+        // Check backend health on load
+        window.addEventListener('load', async () => {
+            try {
+                await fetch('/api/health');
+            } catch (error) {
+                console.warn('Backend not ready yet');
+            }
+        });
+    </script>
+</body>
+</html>
